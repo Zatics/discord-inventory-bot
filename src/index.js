@@ -57,6 +57,10 @@ async function allowed(interaction) {
   }
   if (interaction.memberPermissions?.has('Administrator') || interaction.memberPermissions?.has('ManageRoles')) return null;
 
+  const ownerIds = (process.env.BOT_OWNER_IDS || '424885548914835457')
+    .split(',').map((value) => value.trim()).filter(Boolean);
+  if (ownerIds.includes(String(interaction.user.id))) return null;
+
   const configRoleIds = (process.env.CONFIG_ROLE_IDS || process.env.CONFIG_ROLE_ID || '')
     .split(',').map((value) => value.trim()).filter(Boolean);
   if (configRoleIds.some((roleId) => hasRole(interaction, roleId))) return null;
@@ -712,6 +716,10 @@ async function itemVisibleToUser(interaction, itemName) {
 
 function canConfigureInventory(interaction) {
   if (interaction.memberPermissions?.has('Administrator')) return true;
+
+  const ownerIds = (process.env.BOT_OWNER_IDS || '424885548914835457')
+    .split(',').map((value) => value.trim()).filter(Boolean);
+  if (ownerIds.includes(String(interaction.user.id))) return true;
 
   const roleIds = (process.env.CONFIG_ROLE_IDS || process.env.CONFIG_ROLE_ID || '')
     .split(',').map((value) => value.trim()).filter(Boolean);
