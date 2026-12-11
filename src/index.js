@@ -56,6 +56,11 @@ async function allowed(interaction) {
     return 'This command only works in the configured inventory channel.';
   }
   if (interaction.memberPermissions?.has('Administrator') || interaction.memberPermissions?.has('ManageRoles')) return null;
+
+  const configRoleIds = (process.env.CONFIG_ROLE_IDS || process.env.CONFIG_ROLE_ID || '')
+    .split(',').map((value) => value.trim()).filter(Boolean);
+  if (configRoleIds.some((roleId) => hasRole(interaction, roleId))) return null;
+
   if (!hasFullAccess(interaction) && !(await isRestrictedRole(interaction))) {
     return 'You do not have permission to modify inventory.';
   }
