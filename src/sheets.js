@@ -173,25 +173,34 @@ export async function appendAuditLog(entry) {
 
   const headerResponse = await sheets.spreadsheets.values.get({
     spreadsheetId,
-    range: `'${auditName.replace(/'/g, "''")}'!A1:K1`,
+    range: `'${auditName.replace(/'/g, "''")}'!A1:L1`,
   });
   if (!(headerResponse.data.values?.[0]?.length)) {
     await sheets.spreadsheets.values.update({
       spreadsheetId,
-      range: `'${auditName.replace(/'/g, "''")}'!A1:K1`,
+      range: `'${auditName.replace(/'/g, "''")}'!A1:L1`,
       valueInputOption: 'USER_ENTERED',
       requestBody: {
         values: [[
           'Timestamp', 'Discord User ID', 'Discord Username', 'Action', 'Material / Item',
-          'Amount Changed', 'Quantity Before', 'Quantity After', 'Guild ID', 'Channel ID', 'Result',
+          'Amount Changed', 'Quantity Before', 'Quantity After', 'Guild ID', 'Channel ID', 'Result', 'Category',
         ]],
       },
     });
   }
 
+  if (headerResponse.data.values?.[0]?.[11] !== 'Category') {
+    await sheets.spreadsheets.values.update({
+      spreadsheetId,
+      range: `'${auditName.replace(/'/g, "''")}'!L1`,
+      valueInputOption: 'USER_ENTERED',
+      requestBody: { values: [['Category']] },
+    });
+  }
+
   await sheets.spreadsheets.values.append({
     spreadsheetId,
-    range: `'${auditName.replace(/'/g, "''")}'!A:K`,
+    range: `'${auditName.replace(/'/g, "''")}'!A:L`,
     valueInputOption: 'USER_ENTERED',
     insertDataOption: 'INSERT_ROWS',
     requestBody: {
@@ -207,6 +216,7 @@ export async function appendAuditLog(entry) {
         entry.guildId,
         entry.channelId,
         entry.message,
+        entry.categories || '',
       ]],
     },
   });
@@ -267,7 +277,12 @@ export async function addNewInventoryItem(name, quantity) {
     requestBody: { values: [[formula, '', quantity, '']] },
   });
 
-  return { name: cleanName, quantity, rowNumber: targetRow };
+  return {
+    name: cleanName,
+    quantity,
+    rowNumber: targetRow,
+    categories: matchingCategories.length ? matchingCategories : ['New Things'],
+  };
 }
 
 function parseItemFormula(formula) {

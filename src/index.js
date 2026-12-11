@@ -403,6 +403,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
         return;
       }
 
+      const categoryNames = (item.categories || []).join(', ') || 'Uncategorized';
       await setQuantity(rowNumber, item.quantityIndex, quantity);
 
       await appendAuditLog({
@@ -416,7 +417,8 @@ client.on(Events.InteractionCreate, async (interaction) => {
         quantityAfter: quantity,
         guildId: interaction.guildId,
         channelId: interaction.channelId,
-        message: `${action === 'add' ? 'Added' : 'Removed'} ${amount} ${item.name}`,
+        message: `${action === 'add' ? 'Added' : 'Removed'} ${amount} ${item.name} — Category: ${categoryNames}`,
+        categories: categoryNames,
       });
 
       await deleteTrackedPanel(interaction, rowNumber);
@@ -482,6 +484,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     await interaction.deferReply({ ephemeral: true });
     try {
       const created = await addNewInventoryItem(name, quantity);
+      const categoryNames = (created.categories || []).join(', ') || 'New Things';
       await appendAuditLog({
         timestamp: new Date().toISOString(),
         userId: interaction.user.id,
@@ -493,7 +496,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
         quantityAfter: quantity,
         guildId: interaction.guildId,
         channelId: interaction.channelId,
-        message: `Added new item ${created.name} with quantity ${quantity}`,
+        message: `Added new item ${created.name} with quantity ${quantity} — Category: ${categoryNames}`,
       });
       await interaction.editReply(`Added **${created.name}** to row ${created.rowNumber} with quantity **${quantity}**.`);
       setTimeout(() => {
