@@ -1,15 +1,10 @@
 import { google } from 'googleapis';
+import { existsSync } from 'node:fs';
 import { categories, normalizeCategoryName } from './categories.js';
 
 const spreadsheetId = process.env.GOOGLE_SPREADSHEET_ID;
 
 function getAuth() {
-  if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-    return new google.auth.GoogleAuth({
-      keyFile: process.env.GOOGLE_APPLICATION_CREDENTIALS,
-      scopes: ['https://www.googleapis.com/auth/spreadsheets'],
-    });
-  }
   if (process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && process.env.GOOGLE_PRIVATE_KEY) {
     return new google.auth.GoogleAuth({
       credentials: {
@@ -19,7 +14,16 @@ function getAuth() {
       scopes: ['https://www.googleapis.com/auth/spreadsheets'],
     });
   }
-  throw new Error('Set GOOGLE_APPLICATION_CREDENTIALS or GOOGLE_SERVICE_ACCOUNT_EMAIL and GOOGLE_PRIVATE_KEY in .env');
+
+  const applicationCredentials = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  if (applicationCredentials && existsSync(applicationCredentials)) {
+    return new google.auth.GoogleAuth({
+      keyFile: applicationCredentials,
+      scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+    });
+  }
+
+  throw new Error('Set GOOGLE_SERVICE_ACCOUNT_EMAIL and GOOGLE_PRIVATE_KEY in Render, or GOOGLE_APPLICATION_CREDENTIALS for local use');
 }
 
 export async function getSheets() {
