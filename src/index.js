@@ -79,7 +79,11 @@ async function inventoryPanel(interaction) {
   }
 
   if (!interaction.deferred && !interaction.replied) {
-    await interaction.deferReply({ ephemeral: true });
+    if (interaction.isButton()) {
+      await interaction.deferUpdate().catch(() => {});
+    } else {
+      await interaction.deferReply({ flags: 64 }).catch(() => {});
+    }
   }
 
   try {
