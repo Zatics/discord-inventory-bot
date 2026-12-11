@@ -56,6 +56,7 @@ async function allowed(interaction) {
     return 'This command only works in the configured inventory channel.';
   }
   if (interaction.memberPermissions?.has('Administrator') || interaction.memberPermissions?.has('ManageRoles')) return null;
+  if (interaction.guild?.ownerId && String(interaction.guild.ownerId) === String(interaction.user.id)) return null;
 
   const ownerIds = (process.env.BOT_OWNER_IDS || '424885548914835457')
     .split(',').map((value) => value.trim()).filter(Boolean);
