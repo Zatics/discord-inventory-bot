@@ -52,6 +52,14 @@ function hasFullAccess(interaction) {
 }
 
 async function allowed(interaction) {
+  console.log('Inventory permission debug:', {
+    userId: interaction.user?.id,
+    guildOwnerId: interaction.guild?.ownerId,
+    channelId: interaction.channelId,
+    hasAdmin: interaction.memberPermissions?.has('Administrator'),
+    hasManageRoles: interaction.memberPermissions?.has('ManageRoles'),
+  });
+
   if (interaction.channelId !== process.env.INVENTORY_CHANNEL_ID) {
     return 'This command only works in the configured inventory channel.';
   }
