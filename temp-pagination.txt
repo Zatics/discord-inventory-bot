@@ -1,0 +1,1 @@
+Pagination: sort inventory.items alphabetically, split into 25-item pages, add inventory:page:<number> buttons, and preserve select value row:column.

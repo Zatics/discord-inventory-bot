@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+credentials.json
+*.json
+!package.json
+!package-lock.json
+*.log
+*-*.json
