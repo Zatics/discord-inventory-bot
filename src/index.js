@@ -55,6 +55,7 @@ async function allowed(interaction) {
   if (interaction.channelId !== process.env.INVENTORY_CHANNEL_ID) {
     return 'This command only works in the configured inventory channel.';
   }
+  if (interaction.memberPermissions?.has('Administrator') || interaction.memberPermissions?.has('ManageRoles')) return null;
   if (!hasFullAccess(interaction) && !(await isRestrictedRole(interaction))) {
     return 'You do not have permission to modify inventory.';
   }
